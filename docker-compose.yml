@@ -6,7 +6,6 @@ services:
     environment:
       - ZOOKEEPER_CLIENT_PORT=2181
       - ZOOKEEPER_TICK_TIME=2000
-
   kafka:
     image: confluentinc/cp-kafka:7.5.0
     networks:
@@ -33,7 +32,19 @@ services:
       - "19000:9000"
     environment:
       - KAFKA_BROKERCONNECT=kafka:29092
-
+  postgres:
+    image: postgres:latest
+    container_name: kafka_db
+    networks:
+      - broker-kafka
+    environment:
+      - POSTGRES_DB=kafka_db
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=admin123
+    ports:
+      - "5435:5432"
+    volumes:
+      - db_data:/var/lib/postgresql
   str-producer:
     image: bsusvar/str-producer:1.0.0
     networks:
@@ -44,7 +55,6 @@ services:
       - "8000:8000"
     environment:
       - KAFKA_HOST=kafka:29092
-
   str-consumer:
     image: bsusvar/str-consumer:1.0.0
     networks:
@@ -52,11 +62,19 @@ services:
     depends_on:
       - kafka
       - str-producer
+      - postgres
     ports:
       - "8100:8100"
     environment:
       - KAFKA_HOST=kafka:29092
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/kafka_db
+      - SPRING_DATASOURCE_USERNAME=admin
+      - SPRING_DATASOURCE_PASSWORD=admin123
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
 
 networks:
   broker-kafka:
     driver: bridge
+
+volumes:
+  db_data:

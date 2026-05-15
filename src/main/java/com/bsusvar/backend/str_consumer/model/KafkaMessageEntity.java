@@ -31,4 +31,10 @@ public class KafkaMessageEntity {
 
     @Column(name = "received_at")
     private LocalDateTime receivedAt;
+
+    @Column(name = "synced")
+    private Boolean synced;
+
+    @Column(name = "synced_at")
+    private LocalDateTime syncedAt;
 }
